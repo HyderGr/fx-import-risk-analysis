@@ -9,12 +9,12 @@ class Data_processing:
         self.data_frame = self.data_frame.copy()  # Create a copy of the loaded data frame to avoid modifying the original data
         self._run_pipeline(self.data_frame)
 
-    # automatically run the data processing pipeline when an instance is created
+   # automatic run of files when instance is created
     def _run_pipeline(self, df):
         self.date_to_objects()
         self.seeding_exchange_rate()
-        self.clean_numeric_columns()      # ADDED: convert Price/Quantity to numeric before imputing
-        self.impute_missing_values()      # ADDED: fill missing Price/Quantity/Funding_Source/Purchase_date
+        self.clean_numeric_columns()      
+        self.impute_missing_values()      
         self.normalize_funding_source()
         self.calculate_total_cost()
        
@@ -40,10 +40,10 @@ class Data_processing:
         self.data_frame[price_column] = self.data_frame[price_column].fillna(self.data_frame[price_column].median())
         self.data_frame[quantity_column] = self.data_frame[quantity_column].fillna(self.data_frame[quantity_column].median())
 
-        # Funding source: default missing rows to 'official bank letter'
+        #  default missing rows to 'official bank letter'
         self.data_frame['Funding_Source'] = self.data_frame['Funding_Source'].fillna('official bank letter')
 
-        # Purchase date: forward-fill remaining missing dates
+        #  forward-fill remaining missing dates
         self.data_frame['Purchase_date'] = self.data_frame['Purchase_date'].ffill()
 
         return self
@@ -58,7 +58,7 @@ class Data_processing:
 
         self.data_frame['official_fx_rate'] = self.data_frame['import_quarter'].map(quarter_official_rates).fillna(4.80)
 
-        np.random.seed(42)  # Set a random seed for reproducibility
+        np.random.seed(42)  # random seed for reproducibility
         currency_rates = np.random.uniform(1.20, 1.40, size=len(self.data_frame))
         self.data_frame['parallel_fx_rate'] = self.data_frame['official_fx_rate'] * currency_rates
         return self  
@@ -69,13 +69,13 @@ class Data_processing:
         )
         funding_source_map = {
         'official bank letter': 'official bank letter',
-        'official  bank letter': 'official bank letter',   # double space typo
+        'official  bank letter': 'official bank letter',   
         'bank letter': 'official bank letter',
         'parallel cash': 'parallel cash',
         'parallel-cash': 'parallel cash',
         'cash (parallel)': 'parallel cash',
-        'tbd': None,        # junk -> treat as missing
-        'unknown': None,    # junk -> treat as missing
+        'tbd': None,        
+        'unknown': None,    
         'n/a': None,
         'nan': None,
     }
